@@ -220,7 +220,7 @@
         <!-- Selector de modos -->
         <div class="mode-selector">
             <button type="button" id="btnRapido" onclick="setMode('rapido')">⚡ Registro Diario</button>
-            <button type="button" id="btnAgua" onclick="setMode('agua')">💧 Proyecto Agua</button>
+            <button type="button" id="btnAgua" onclick="setMode('agua')">💧 Sección Agua</button>
         </div>
 
         <div class="main-grid">
@@ -276,7 +276,7 @@
 
                 <!-- MODO AGUA (ESCOLAR) -->
                 <div id="panelAgua" class="mode-panel hidden">
-                    <h3>Proyecto de Análisis de Agua</h3>
+                    <h3>Sección de Análisis de Agua</h3>
                     <p class="input-desc">Análisis detallado de tu consumo hídrico familiar.</p>
 
                     <form method="POST" id="waterForm">
@@ -398,7 +398,10 @@
                 </div>
 
                 <div class="result-card">
-                    <h3>📊 Distribución</h3>
+                    <h3>📊 Distribución del Consumo</h3>
+                    <div class="chart-container" style="min-height: 250px; margin-bottom: 20px;">
+                        <canvas id="waterBreakdownChart"></canvas>
+                    </div>
                     {% for key, value in data.detalle.items() %}
                     <div class="progress-item">
                         <div class="progress-label">
@@ -410,6 +413,14 @@
                         </div>
                     </div>
                     {% endfor %}
+                </div>
+
+                <div class="result-card">
+                    <h3>⚖️ Comparativa ODS</h3>
+                    <p><small>Basado en la recomendación de 120L diarios por persona.</small></p>
+                    <div class="chart-container" style="min-height: 200px;">
+                        <canvas id="odsComparisonChart"></canvas>
+                    </div>
                 </div>
 
                 <div class="result-card" style="border-left-color: var(--accent);">
@@ -439,6 +450,10 @@
                         <p class="live-preview-values">
                             ⚡ <span id="prevLuz">0</span> kWh
                         </p>
+                    </div>
+                    <!-- New Daily Breakdown Preview -->
+                    <div class="chart-container" style="min-height: 200px; margin-top: 20px;">
+                        <canvas id="quickBreakdownChart"></canvas>
                     </div>
                 </div>
                 {% endif %}
@@ -514,6 +529,11 @@
             }
         });
 
+        // Global chart objects for updates
+        let quickChart = null;
+        let waterDetailChart = null;
+        let odsChart = null;
+
         function previewImpact() {
             const form = document.getElementById("activityForm");
             const ducha = parseFloat(form.querySelector('[name="ducha"]').value) || 0;
@@ -529,10 +549,108 @@
 
             document.getElementById('prevAgua').innerText = agua;
             document.getElementById('prevLuz').innerText = luz.toFixed(3);
+
+            // Update Preview Chart
+            updateQuickChart([ducha * 12, manos * 4], [(tv * 0.1) + (pc * 0.06) + (celular * 0.005) + (aire * 1.2) + (focos * 0.01)]);
         }
 
-        // Initialize preview
-        previewImpact();
+        function updateQuickChart(aguaVals, luzVals) {
+            const ctxQuick = document.getElementById('quickBreakdownChart');
+            if (!ctxQuick) return;
+
+            if (!quickChart) {
+                quickChart = new Chart(ctxQuick, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Agua (L)', 'Energía (kWh)'],
+                        datasets: [{
+                            data: [aguaVals.reduce((a, b) => a + b, 0), luzVals.reduce((a, b) => a + b, 0) * 100], // Scaling luz for visibility
+                            backgroundColor: ['#3498db', '#f1c40f'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        let label = context.label || '';
+                                        if (label.includes('Energía')) {
+                                            return label + ': ' + (context.raw / 100).toFixed(3) + ' kWh';
+                                        }
+                                        return label + ': ' + context.raw + ' L';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                quickChart.data.datasets[0].data = [aguaVals.reduce((a, b) => a + b, 0), luzVals.reduce((a, b) => a + b, 0) * 100];
+                quickChart.update();
+            }
+        }
+
+        // Initialize detailed charts if data exists
+        {% if data and data.modo == "escolar" %}
+        window.addEventListener('load', () => {
+            const ctxWater = document.getElementById('waterBreakdownChart').getContext('2d');
+            const detailData = {{ data.detalle | tojson
+        }};
+
+        waterDetailChart = new Chart(ctxWater, {
+            type: 'polarArea',
+            data: {
+                labels: Object.keys(detailData).map(k => k.charAt(0).toUpperCase() + k.slice(1)),
+                datasets: [{
+                    data: Object.values(detailData),
+                    backgroundColor: [
+                        'rgba(52, 152, 219, 0.7)',
+                        'rgba(46, 204, 113, 0.7)',
+                        'rgba(155, 89, 182, 0.7)',
+                        'rgba(241, 196, 15, 0.7)',
+                        'rgba(231, 76, 60, 0.7)',
+                        'rgba(149, 165, 166, 0.7)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                }
+            }
+        });
+
+        const ctxODS = document.getElementById('odsComparisonChart').getContext('2d');
+        const comp = {{ comparacion.agua | tojson }};
+
+        odsChart = new Chart(ctxODS, {
+            type: 'bar',
+            data: {
+                labels: ['Tuyo', 'Recomendado ODS'],
+                datasets: [{
+                    label: 'Litros por día',
+                    data: [comp.real, comp.recomendado],
+                    backgroundColor: [comp.real > comp.recomendado ? '#e74c3c' : '#2ecc71', '#bdc3c7'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: { beginAtZero: true }
+                }
+            }
+        });
+        });
+        {% endif %}
 
         // Mode Switch logic
         {% if data and data.modo == "escolar" %}
