@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSmart - Análisis ODS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Estilos adicionales para la nueva estructura */
+        .mode-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .mode-selector button {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: #fff;
+            color: var(--text);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .mode-selector button.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .mode-panel.hidden {
+            display: none;
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 25px 0 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .form-section-title.water {
+            color: #3498db;
+            border-color: rgba(52, 152, 219, 0.2);
+        }
+
+        .form-section-title.energy {
+            color: #f1c40f;
+            border-color: rgba(241, 196, 15, 0.2);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .input-desc {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .result-placeholder {
+            text-align: center;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+
+        .placeholder-avatar {
+            width: 100%;
+            max-width: 250px;
+            margin: 0 auto;
+        }
+
+        .placeholder-gif {
+            width: 100%;
+            border-radius: 20px;
+        }
+
+        .live-preview,
+        .live-preview2 {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            text-align: left;
+            border-left: 4px solid;
+            background: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .live-preview {
+            border-color: #f1c40f;
+        }
+
+        .live-preview2 {
+            border-color: #3498db;
+        }
+
+        .live-preview-title {
+            font-size: 0.85rem;
+            margin: 0;
+            color: var(--text-light);
+        }
+
+        .live-preview-values {
+            margin: 5px 0 0 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .badges-title {
+            font-weight: 700;
+            margin-top: 30px;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-left: 15px;
+            line-height: 1;
+        }
+
+        .level-up-toast {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Estilos específicos para el Modo Escolar */
+        .progress-item {
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e6e6e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panel Agua - Diseño sección análisis hídrico */
+        #panelAgua {
+            background: linear-gradient(180deg, rgba(52, 152, 219, 0.06) 0%, transparent 120px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(52, 152, 219, 0.15);
+        }
+
+        #panelAgua .panel-agua-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        #panelAgua .panel-agua-header .water-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.35);
+        }
+
+        #panelAgua h3 {
+            color: #2980b9;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        #panelAgua .input-desc {
+            color: var(--text-light);
+            margin-bottom: 22px;
+            padding-left: 2px;
+        }
+
+        #panelAgua #waterForm {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        #panelAgua #waterForm .form-section-title.water {
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+
+        #panelAgua #waterForm .form-section-title.water:first-of-type {
+            margin-top: 0;
+        }
+
+        #panelAgua #waterForm .water-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        #panelAgua #waterForm .water-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        #panelAgua #waterForm .water-form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        #panelAgua #waterForm label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #panelAgua #waterForm label i {
+            color: #3498db;
+            width: 20px;
+            text-align: center;
+        }
+
+        #panelAgua #waterForm input[type="number"],
+        #panelAgua #waterForm input[type="text"],
+        #panelAgua #waterForm select {
+            padding: 12px 14px;
+            border: 1px solid rgba(52, 152, 219, 0.25);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #panelAgua #waterForm input:focus,
+        #panelAgua #waterForm select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        #panelAgua #waterForm select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%233498db' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        #panelAgua #waterForm .water-submit-wrap {
+            margin-top: 10px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(52, 152, 219, 0.12);
+        }
+
+        #panelAgua #waterForm .water-submit-wrap button {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(52, 152, 219, 0.4);
+        }
+
+        #panelAgua #waterForm .water-submit-wrap button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.45);
+        }
+
+        #panelAgua #waterForm .water-submit-wrap button i {
+            margin-right: 8px;
+        }
+
+        @media (max-width: 600px) {
+            #panelAgua #waterForm .water-form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="stats-header">
+            <div class="user-info">
+                <div class="level-badge" title="Nivel">{{ user.level }}</div>
+                <div class="xp-container">
+                    <p><strong>Nivel {{ user.level }}</strong> - <span class="points-text">{{ user.points }} XP</span>
+                    </p>
+                    <div class="xp-bar-bg">
+                        <div class="xp-bar-fill" style="width: {{ (user.xp / user.xp_next_level) * 100 }}%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="achievements">
+                <div class="ods-badges">
+                    <span class="ods-badge">Total: {{ user.points }} pts</span>
+                </div>
+            </div>
+        </div>
+
+        <header>
+            <h1>EcoSmart Dashboard 🌿</h1>
+            <p>Gamifica tu ahorro y conviértete en un Guardián del Planeta.</p>
+        </header>
+
+        {% if ultimo_log %}
+        {% if ultimo_log.subio_nivel %}
+        <div class="level-up-toast" role="alert">
+            <span>🎉 ¡FELICIDADES! Has subido al Nivel {{ user.level }} 🎉</span>
+            <button type="button" class="toast-close" aria-label="Cerrar">×</button>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <!-- Selector de modos -->
+        <div class="mode-selector">
+            <button type="button" id="btnRapido" onclick="setMode('rapido')">⚡ Registro Diario</button>
+            <button type="button" id="btnAgua" onclick="setMode('agua')">💧 Sección Agua</button>
+        </div>
+
+        <div class="main-grid">
+            <div class="input-section">
+                <!-- MODO RÁPIDO -->
+                <div id="panelRapido" class="mode-panel">
+                    <h3>Calculadora de Actividades</h3>
+                    <p class="input-desc">Ingresa tus hábitos de hoy para calcular tu impacto real.</p>
+
+                    <form method="POST" id="activityForm">
+                        <input type="hidden" name="modo" value="rapido">
+
+                        <p class="form-section-title water">💧 Agua</p>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="fas fa-shower"></i> Tiempo en la ducha (min)</label>
+                                <input type="number" name="ducha" step="1" value="5" min="0" oninput="previewImpact()">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-hands-wash"></i> Lavado de manos (veces)</label>
+                                <input type="number" name="manos" step="1" value="3" min="0" oninput="previewImpact()">
+                            </div>
+                        </div>
+
+                        <p class="form-section-title energy">⚡ Energía</p>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="fas fa-tv"></i> TV (h)</label>
+                                <input type="number" name="tv" step="0.5" value="2" min="0" oninput="previewImpact()">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-laptop"></i> PC / Laptop (h)</label>
+                                <input type="number" name="pc" step="0.5" value="4" min="0" oninput="previewImpact()">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-mobile-alt"></i> Celular (h)</label>
+                                <input type="number" name="celular" step="0.5" value="2" min="0"
+                                    oninput="previewImpact()">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-snowflake"></i> Aire acondicionado (h)</label>
+                                <input type="number" name="aire" step="0.5" value="0" min="0" oninput="previewImpact()">
+                            </div>
+                            <div class="form-group form-group-full">
+                                <label><i class="fas fa-lightbulb"></i> Focos encendidos (h total)</label>
+                                <input type="number" name="focos" step="1" value="8" min="0" oninput="previewImpact()">
+                            </div>
+                        </div>
+                        <br>
+                        <button type="submit">Registrar Actividad y XP</button>
+                    </form>
+                </div>
+
+                <!-- MODO AGUA (ESCOLAR) -->
+                <div id="panelAgua" class="mode-panel hidden">
+                    <div class="panel-agua-header">
+                        <div class="water-icon"><i class="fas fa-tint"></i></div>
+                        <h3>Sección de Análisis de Agua</h3>
+                    </div>
+                    <p class="input-desc">Análisis detallado de tu consumo hídrico familiar.</p>
+
+                    <form method="POST" id="waterForm">
+                        <input type="hidden" name="modo" value="escolar">
+
+                        <p class="form-section-title water">💧 Uso en el hogar</p>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-users"></i> 1) Personas en casa</label>
+                                <input type="number" name="personas" value="1" min="1" required>
+                            </div>
+                            <div class="water-form-group">
+                                <label><i class="fas fa-shower"></i> 2) Minutos por ducha</label>
+                                <select name="ducha_min" required>
+                                    <option value="4">Menos de 5 min</option>
+                                    <option value="8" selected>5–10 min</option>
+                                    <option value="12">Más de 10 min</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-bath"></i> 3) Duchas por día (total familia)</label>
+                                <input type="number" name="duchas_dia" value="1" min="0" required>
+                            </div>
+                            <div class="water-form-group">
+                                <label><i class="fas fa-toilet"></i> 4) Tipo de inodoro</label>
+                                <select name="tipo_inodoro" required>
+                                    <option value="antiguo">Antiguo</option>
+                                    <option value="moderno">Moderno</option>
+                                    <option value="nose" selected>No sé</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <p class="form-section-title water">🧺 Electrodomésticos y otros</p>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-tshirt"></i> 5) Lavadora por semana</label>
+                                <select name="lavadora_sem" required>
+                                    <option value="1">Poco (0–1 carga)</option>
+                                    <option value="3" selected>Normal (2–3)</option>
+                                    <option value="5">Mucho (4+)</option>
+                                </select>
+                            </div>
+                            <div class="water-form-group">
+                                <label><i class="fas fa-utensils"></i> 6) Lavado de platos</label>
+                                <select name="platos" required>
+                                    <option value="llave_abierta" selected>Llave abierta</option>
+                                    <option value="recipiente">Recipiente/Balde</option>
+                                    <option value="lavavajillas">Lavavajillas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-car"></i> 7) Patio / Auto</label>
+                                <select name="exterior" required>
+                                    <option value="manguera">Manguera</option>
+                                    <option value="balde">Balde</option>
+                                    <option value="no_aplica" selected>No aplica</option>
+                                </select>
+                            </div>
+                            <div class="water-form-group">
+                                <label><i class="fas fa-toolbox"></i> 8) ¿Existe alguna fuga?</label>
+                                <select name="fuga" required>
+                                    <option value="no" selected>No</option>
+                                    <option value="si">Sí</option>
+                                    <option value="nose">No sé</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <p class="form-section-title water">📋 Opcional y compromiso</p>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-file-invoice"></i> 9) Factura (opcional)</label>
+                                <input type="text" name="factura" placeholder="Ej: $18 o 12 m³">
+                            </div>
+                            <div class="water-form-group full">
+                                <label><i class="fas fa-hand-holding-heart"></i> 10) Tu compromiso</label>
+                                <input type="text" name="compromiso" placeholder="Ej: Cerraré la llave al enjabonar">
+                            </div>
+                        </div>
+
+                        <div class="water-submit-wrap">
+                            <button type="submit"><i class="fas fa-calculator"></i> Realizar Análisis de Agua</button>
+                        </div>
+                    </form>
+                </div>
+
+                <p class="badges-title">Logros</p>
+                <div class="badge-grid">
+                    <div class="badge-item {{ 'earned' if user.points > 100 }}">
+                        <div class="badge-icon">💧</div>
+                        <small>Ahorrador</small>
+                    </div>
+                    <div class="badge-item {{ 'earned' if user.points > 500 }}">
+                        <div class="badge-icon">⚡</div>
+                        <small>Energético</small>
+                    </div>
+                    <div class="badge-item {{ 'earned' if user.level >= 3 }}">
+                        <div class="badge-icon">🌟</div>
+                        <small>Ecologista</small>
+                    </div>
+                    <div class="badge-item {{ 'earned' if user.level >= 5 }}">
+                        <div class="badge-icon">🏆</div>
+                        <small>Guardián</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-section">
+                {% if error %}
+                <div class="result-card warning">
+                    <p style="color: #e74c3c;"><i class="fas fa-exclamation-triangle"></i> {{ error }}</p>
+                </div>
+                {% endif %}
+
+                {% if resultado %}
+                {% if data and data.modo == "rapido" %}
+                <div class="result-card result-water {{ 'warning' if resultado.agua.nivel == 'Elevado' else '' }}">
+                    <h3>💧 Huella Hídrica: {{ data.agua }} L</h3>
+                    <p><strong>Nivel: {{ resultado.agua.nivel }}</strong></p>
+                    <p>{{ resultado.agua.consejo }}</p>
+                </div>
+
+                <div class="result-card result-energy {{ 'warning' if resultado.luz.nivel == 'Alto' else '' }}">
+                    <h3>⚡ Huella Energética: {{ data.luz }} kWh</h3>
+                    <p><strong>Nivel: {{ resultado.luz.nivel }}</strong></p>
+                    <p>{{ resultado.luz.consejo }}</p>
+                </div>
+
+                <div class="result-card" style="border-left-color: var(--secondary);">
+                    <p><i class="fas fa-star"></i> Puntos ganados: <strong>{{ ultimo_log.puntos }} XP</strong></p>
+                    <small>¡Estás a {{ user.xp_next_level - user.xp }} XP del siguiente nivel!</small>
+                </div>
+                {% endif %}
+
+                {% if data and data.modo == "escolar" %}
+                <div class="result-card" style="border-left-color: #3498db;">
+                    <h3>💧 Análisis Detallado</h3>
+                    <p>Consumo diario: <strong>{{ data.agua_dia }} L</strong></p>
+                    <p>Mensual: <strong>{{ data.agua_mes }} L</strong></p>
+                    <p>Por persona: <strong>{{ data.litros_por_persona_dia }} L</strong></p>
+                </div>
+
+                <div class="result-card">
+                    <h3>📊 Distribución del Consumo</h3>
+                    <div class="chart-container" style="min-height: 250px; margin-bottom: 20px;">
+                        <canvas id="waterBreakdownChart"></canvas>
+                    </div>
+                    {% for key, value in data.detalle.items() %}
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>{{ key|capitalize }}</span>
+                            <span>{{ value }} L ({{ data.porcentajes[key] }}%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ data.porcentajes[key] }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="result-card">
+                    <h3>⚖️ Comparativa ODS</h3>
+                    <p><small>Basado en la recomendación de 120L diarios por persona.</small></p>
+                    <div class="chart-container" style="min-height: 200px;">
+                        <canvas id="odsComparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="result-card" style="border-left-color: var(--accent);">
+                    <h3>💡 Recomendación</h3>
+                    <p>{{ data.recomendacion_principal }}</p>
+                    {% if data.compromiso %}
+                    <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
+                    <p><strong>Compromiso:</strong> "{{ data.compromiso }}"</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="result-card result-placeholder">
+                    <div class="placeholder-avatar">
+                        <img src="https://media.giphy.com/media/YkXNjAkG7CfEVx3gcy/giphy.gif" alt="Mundo en movimiento"
+                            class="placeholder-gif">
+                    </div>
+                    <br>
+                    <div id="livePreview2" class="live-preview2">
+                        <p class="live-preview-title">Consumo estimado de agua</p>
+                        <p class="live-preview-values">
+                            💧 <span id="prevAgua">0</span> Litros
+                        </p>
+                    </div>
+                    <div id="livePreview" class="live-preview">
+                        <p class="live-preview-title">Consumo estimado de electricidad</p>
+                        <p class="live-preview-values">
+                            ⚡ <span id="prevLuz">0</span> kWh
+                        </p>
+                    </div>
+                    <!-- New Daily Breakdown Preview -->
+                    <div class="chart-container" style="min-height: 200px; margin-top: 20px;">
+                        <canvas id="quickBreakdownChart"></canvas>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="history-section" style="grid-column: 1 / -1; margin-top: 30px;">
+                <h3>Tu Evolución de Sostenibilidad</h3>
+                <div class="chart-container"
+                    style="background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); min-height: 350px;">
+                    <canvas id="impactChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setMode(modo) {
+            const panelRapido = document.getElementById("panelRapido");
+            const panelAgua = document.getElementById("panelAgua");
+            const btnRapido = document.getElementById("btnRapido");
+            const btnAgua = document.getElementById("btnAgua");
+
+            panelRapido.classList.add("hidden");
+            panelAgua.classList.add("hidden");
+            btnRapido.classList.remove("active");
+            btnAgua.classList.remove("active");
+
+            if (modo === "rapido") {
+                panelRapido.classList.remove("hidden");
+                btnRapido.classList.add("active");
+            } else {
+                panelAgua.classList.remove("hidden");
+                btnAgua.classList.add("active");
+            }
+        }
+
+        const ctx = document.getElementById('impactChart').getContext('2d');
+        const historyData = {{ user.history | tojson }};
+
+        const labels = historyData.map(h => h.fecha);
+        const aguaData = historyData.map(h => h.agua);
+        const luzData = historyData.map(h => h.luz);
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels.length > 0 ? labels : ['Sin datos'],
+                datasets: [{
+                    label: 'Consumo Agua (L)',
+                    data: aguaData.length > 0 ? aguaData : [0],
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Consumo Luz (kWh)',
+                    data: luzData.length > 0 ? luzData : [0],
+                    borderColor: '#f1c40f',
+                    backgroundColor: 'rgba(241, 196, 15, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                },
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Global chart objects for updates
+        let quickChart = null;
+        let waterDetailChart = null;
+        let odsChart = null;
+
+        function previewImpact() {
+            const form = document.getElementById("activityForm");
+            const ducha = parseFloat(form.querySelector('[name="ducha"]').value) || 0;
+            const manos = parseFloat(form.querySelector('[name="manos"]').value) || 0;
+            const tv = parseFloat(form.querySelector('[name="tv"]').value) || 0;
+            const pc = parseFloat(form.querySelector('[name="pc"]').value) || 0;
+            const celular = parseFloat(form.querySelector('[name="celular"]').value) || 0;
+            const aire = parseFloat(form.querySelector('[name="aire"]').value) || 0;
+            const focos = parseFloat(form.querySelector('[name="focos"]').value) || 0;
+
+            const agua = (ducha * 12) + (manos * 4);
+            const luz = (tv * 0.1) + (pc * 0.06) + (celular * 0.005) + (aire * 1.2) + (focos * 0.01);
+
+            document.getElementById('prevAgua').innerText = agua;
+            document.getElementById('prevLuz').innerText = luz.toFixed(3);
+
+            // Update Preview Chart
+            updateQuickChart([ducha * 12, manos * 4], [(tv * 0.1) + (pc * 0.06) + (celular * 0.005) + (aire * 1.2) + (focos * 0.01)]);
+        }
+
+        function updateQuickChart(aguaVals, luzVals) {
+            const ctxQuick = document.getElementById('quickBreakdownChart');
+            if (!ctxQuick) return;
+
+            if (!quickChart) {
+                quickChart = new Chart(ctxQuick, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Agua (L)', 'Energía (kWh)'],
+                        datasets: [{
+                            data: [aguaVals.reduce((a, b) => a + b, 0), luzVals.reduce((a, b) => a + b, 0) * 100], // Scaling luz for visibility
+                            backgroundColor: ['#3498db', '#f1c40f'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        let label = context.label || '';
+                                        if (label.includes('Energía')) {
+                                            return label + ': ' + (context.raw / 100).toFixed(3) + ' kWh';
+                                        }
+                                        return label + ': ' + context.raw + ' L';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                quickChart.data.datasets[0].data = [aguaVals.reduce((a, b) => a + b, 0), luzVals.reduce((a, b) => a + b, 0) * 100];
+                quickChart.update();
+            }
+        }
+
+        // Initialize detailed charts if data exists
+        {% if data and data.modo == "escolar" %}
+        window.addEventListener('load', () => {
+            const ctxWater = document.getElementById('waterBreakdownChart').getContext('2d');
+            const detailData = {{ data.detalle | tojson
+        }};
+
+        waterDetailChart = new Chart(ctxWater, {
+            type: 'polarArea',
+            data: {
+                labels: Object.keys(detailData).map(k => k.charAt(0).toUpperCase() + k.slice(1)),
+                datasets: [{
+                    data: Object.values(detailData),
+                    backgroundColor: [
+                        'rgba(52, 152, 219, 0.7)',
+                        'rgba(46, 204, 113, 0.7)',
+                        'rgba(155, 89, 182, 0.7)',
+                        'rgba(241, 196, 15, 0.7)',
+                        'rgba(231, 76, 60, 0.7)',
+                        'rgba(149, 165, 166, 0.7)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                }
+            }
+        });
+
+        const ctxODS = document.getElementById('odsComparisonChart').getContext('2d');
+        const comp = {{ comparacion.agua | tojson }};
+
+        odsChart = new Chart(ctxODS, {
+            type: 'bar',
+            data: {
+                labels: ['Tuyo', 'Recomendado ODS'],
+                datasets: [{
+                    label: 'Litros por día',
+                    data: [comp.real, comp.recomendado],
+                    backgroundColor: [comp.real > comp.recomendado ? '#e74c3c' : '#2ecc71', '#bdc3c7'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: { beginAtZero: true }
+                }
+            }
+        });
+        });
+        {% endif %}
+
+        // Mode Switch logic
+        {% if data and data.modo == "escolar" %}
+        setMode("agua");
+        {% else %}
+        setMode("rapido");
+        {% endif %}
+
+        // Toast: cerrar al hacer clic o después de 4 s
+        const toast = document.querySelector('.level-up-toast');
+        if (toast) {
+            const closeBtn = toast.querySelector('.toast-close');
+            const hide = () => { toast.style.display = 'none'; };
+            if (closeBtn) closeBtn.addEventListener('click', hide);
+            setTimeout(hide, 4000);
+        }
+    </script>
+</body>
+
+</html>

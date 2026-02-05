@@ -180,6 +180,155 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* Panel Agua - Diseño sección análisis hídrico */
+        #panelAgua {
+            background: linear-gradient(180deg, rgba(52, 152, 219, 0.06) 0%, transparent 120px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(52, 152, 219, 0.15);
+        }
+
+        #panelAgua .panel-agua-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        #panelAgua .panel-agua-header .water-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.35);
+        }
+
+        #panelAgua h3 {
+            color: #2980b9;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        #panelAgua .input-desc {
+            color: var(--text-light);
+            margin-bottom: 22px;
+            padding-left: 2px;
+        }
+
+        #panelAgua #waterForm {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        #panelAgua #waterForm .form-section-title.water {
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+
+        #panelAgua #waterForm .form-section-title.water:first-of-type {
+            margin-top: 0;
+        }
+
+        #panelAgua #waterForm .water-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        #panelAgua #waterForm .water-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        #panelAgua #waterForm .water-form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        #panelAgua #waterForm label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #panelAgua #waterForm label i {
+            color: #3498db;
+            width: 20px;
+            text-align: center;
+        }
+
+        #panelAgua #waterForm input[type="number"],
+        #panelAgua #waterForm input[type="text"],
+        #panelAgua #waterForm select {
+            padding: 12px 14px;
+            border: 1px solid rgba(52, 152, 219, 0.25);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #panelAgua #waterForm input:focus,
+        #panelAgua #waterForm select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        #panelAgua #waterForm select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%233498db' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        #panelAgua #waterForm .water-submit-wrap {
+            margin-top: 10px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(52, 152, 219, 0.12);
+        }
+
+        #panelAgua #waterForm .water-submit-wrap button {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(52, 152, 219, 0.4);
+        }
+
+        #panelAgua #waterForm .water-submit-wrap button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.45);
+        }
+
+        #panelAgua #waterForm .water-submit-wrap button i {
+            margin-right: 8px;
+        }
+
+        @media (max-width: 600px) {
+            #panelAgua #waterForm .water-form-row {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
@@ -276,68 +425,98 @@
 
                 <!-- MODO AGUA (ESCOLAR) -->
                 <div id="panelAgua" class="mode-panel hidden">
-                    <h3>Sección de Análisis de Agua</h3>
+                    <div class="panel-agua-header">
+                        <div class="water-icon"><i class="fas fa-tint"></i></div>
+                        <h3>Sección de Análisis de Agua</h3>
+                    </div>
                     <p class="input-desc">Análisis detallado de tu consumo hídrico familiar.</p>
 
                     <form method="POST" id="waterForm">
                         <input type="hidden" name="modo" value="escolar">
 
-                        <label>1) Personas en casa</label>
-                        <input type="number" name="personas" value="1" min="1" required>
+                        <p class="form-section-title water">💧 Uso en el hogar</p>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-users"></i> 1) Personas en casa</label>
+                                <input type="number" name="personas" value="1" min="1" required>
+                            </div>
+                            <div class="water-form-group">
+                                <label><i class="fas fa-shower"></i> 2) Minutos por ducha</label>
+                                <select name="ducha_min" required>
+                                    <option value="4">Menos de 5 min</option>
+                                    <option value="8" selected>5–10 min</option>
+                                    <option value="12">Más de 10 min</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-bath"></i> 3) Duchas por día (total familia)</label>
+                                <input type="number" name="duchas_dia" value="1" min="0" required>
+                            </div>
+                            <div class="water-form-group">
+                                <label><i class="fas fa-toilet"></i> 4) Tipo de inodoro</label>
+                                <select name="tipo_inodoro" required>
+                                    <option value="antiguo">Antiguo</option>
+                                    <option value="moderno">Moderno</option>
+                                    <option value="nose" selected>No sé</option>
+                                </select>
+                            </div>
+                        </div>
 
-                        <label>2) Minutos por ducha</label>
-                        <select name="ducha_min" required>
-                            <option value="4">Menos de 5 min</option>
-                            <option value="8" selected>5–10 min</option>
-                            <option value="12">Más de 10 min</option>
-                        </select>
+                        <p class="form-section-title water">🧺 Electrodomésticos y otros</p>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-tshirt"></i> 5) Lavadora por semana</label>
+                                <select name="lavadora_sem" required>
+                                    <option value="1">Poco (0–1 carga)</option>
+                                    <option value="3" selected>Normal (2–3)</option>
+                                    <option value="5">Mucho (4+)</option>
+                                </select>
+                            </div>
+                            <div class="water-form-group">
+                                <label><i class="fas fa-utensils"></i> 6) Lavado de platos</label>
+                                <select name="platos" required>
+                                    <option value="llave_abierta" selected>Llave abierta</option>
+                                    <option value="recipiente">Recipiente/Balde</option>
+                                    <option value="lavavajillas">Lavavajillas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-car"></i> 7) Patio / Auto</label>
+                                <select name="exterior" required>
+                                    <option value="manguera">Manguera</option>
+                                    <option value="balde">Balde</option>
+                                    <option value="no_aplica" selected>No aplica</option>
+                                </select>
+                            </div>
+                            <div class="water-form-group">
+                                <label><i class="fas fa-toolbox"></i> 8) ¿Existe alguna fuga?</label>
+                                <select name="fuga" required>
+                                    <option value="no" selected>No</option>
+                                    <option value="si">Sí</option>
+                                    <option value="nose">No sé</option>
+                                </select>
+                            </div>
+                        </div>
 
-                        <label>3) Duchas por día (total familia)</label>
-                        <input type="number" name="duchas_dia" value="1" min="0" required>
+                        <p class="form-section-title water">📋 Opcional y compromiso</p>
+                        <div class="water-form-row">
+                            <div class="water-form-group">
+                                <label><i class="fas fa-file-invoice"></i> 9) Factura (opcional)</label>
+                                <input type="text" name="factura" placeholder="Ej: $18 o 12 m³">
+                            </div>
+                            <div class="water-form-group full">
+                                <label><i class="fas fa-hand-holding-heart"></i> 10) Tu compromiso</label>
+                                <input type="text" name="compromiso" placeholder="Ej: Cerraré la llave al enjabonar">
+                            </div>
+                        </div>
 
-                        <label>4) Tipo de inodoro</label>
-                        <select name="tipo_inodoro" required>
-                            <option value="antiguo">Antiguo</option>
-                            <option value="moderno">Moderno</option>
-                            <option value="nose" selected>No sé</option>
-                        </select>
-
-                        <label>5) Lavadora por semana</label>
-                        <select name="lavadora_sem" required>
-                            <option value="1">Poco (0–1 carga)</option>
-                            <option value="3" selected>Normal (2–3)</option>
-                            <option value="5">Mucho (4+)</option>
-                        </select>
-
-                        <label>6) Lavado de platos</label>
-                        <select name="platos" required>
-                            <option value="llave_abierta" selected>Llave abierta</option>
-                            <option value="recipiente">Recipiente/Balde</option>
-                            <option value="lavavajillas">Lavavajillas</option>
-                        </select>
-
-                        <label>7) Patio / Auto</label>
-                        <select name="exterior" required>
-                            <option value="manguera">Manguera</option>
-                            <option value="balde">Balde</option>
-                            <option value="no_aplica" selected>No aplica</option>
-                        </select>
-
-                        <label>8) ¿Existe alguna fuga?</label>
-                        <select name="fuga" required>
-                            <option value="no" selected>No</option>
-                            <option value="si">Sí</option>
-                            <option value="nose">No sé</option>
-                        </select>
-
-                        <label>9) Factura (opcional)</label>
-                        <input type="text" name="factura" placeholder="Ej: $18 o 12 m³">
-
-                        <label>10) Tu compromiso</label>
-                        <input type="text" name="compromiso" placeholder="Ej: Cerraré la llave al enjabonar">
-
-                        <button type="submit" style="background: var(--secondary); margin-top: 20px;">Realizar Análisis
-                            de Agua</button>
+                        <div class="water-submit-wrap">
+                            <button type="submit"><i class="fas fa-calculator"></i> Realizar Análisis de Agua</button>
+                        </div>
                     </form>
                 </div>
 
