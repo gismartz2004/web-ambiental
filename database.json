@@ -1,0 +1,23 @@
+{
+    "user": {
+        "points": 13,
+        "level": 1,
+        "xp": 13,
+        "xp_next_level": 500,
+        "history": [
+            {
+                "fecha": "03/02 14:35",
+                "agua": 72.0,
+                "luz": 0.52,
+                "puntos": 13,
+                "actividades": {
+                    "ducha": 5.0,
+                    "manos": 3.0,
+                    "tv": 2.0,
+                    "pc": 4.0,
+                    "focos": 8.0
+                }
+            }
+        ]
+    }
+}
